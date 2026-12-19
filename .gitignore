@@ -1,0 +1,30 @@
+# Згенероване повторним запуском (scripts/reproduce.py)
+work/
+results_rerun/
+logs_rerun/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Зібрані C-бібліотеки
+*.so
+*.dll
+*.dylib
+
+# Дані та локальні журнали (великі або особисті; не комітити)
+/data/
+*.parquet
+mexc_log/
+q2_signals_log.csv
+
+# Секрети: ніколи не додавайте ключі, токени, сховища ключів до репозиторію
+.env
+*.pem
+*.key
+*.jks
+*.keystore
