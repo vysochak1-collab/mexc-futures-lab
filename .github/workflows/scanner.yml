@@ -1,0 +1,47 @@
+name: Сканер Q2* (ручний запуск)
+
+# Запускає scanner/q2_scanner.py: лише публічні дані MEXC, ключі не потрібні, ордерів не надсилає.
+# Результат — у підсумку запуску (Summary) і в артефакті q2-signals.
+# УВАГА: серверам GitHub (США) MEXC може не відповідати. Цей файл не перевірявся на GitHub:
+# зробіть один ручний запуск, перш ніж вмикати розклад.
+on:
+  workflow_dispatch:
+    inputs:
+      risk_usd:
+        description: 'Ризик на угоду, USDT (0 — без розрахунку розміру позиції)'
+        required: false
+        default: '0'
+  # Автозапуск після закриття кожної 4H-свічки (плюс 3 хвилини) — розкоментуйте після успішного ручного запуску:
+  # schedule:
+  #   - cron: '3 0,4,8,12,16,20 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Встановлення залежностей
+        run: pip install numpy
+      - name: Сканування
+        shell: bash
+        env:
+          RISK_USD: ${{ inputs.risk_usd || '0' }}
+        run: |
+          case "$RISK_USD" in ''|*[!0-9.]*) echo "risk_usd має бути числом"; exit 1;; esac
+          python scanner/q2_scanner.py --risk-usd "$RISK_USD" | tee scan.txt
+          { echo '```'; cat scan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Зберегти результат
+        uses: actions/upload-artifact@v7
+        with:
+          name: q2-signals
+          path: |
+            scan.txt
+            q2_signals_log.csv
+          if-no-files-found: ignore
